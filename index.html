@@ -1,1 +1,228 @@
-<h1>hello, world</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dual-Axis Solar Tracker | Mechatronics I Project</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f5f7fa; --panel:#ffffff; --ink:#1b2430; --muted:#5b6778;
+  --line:#d3dae4; --accent:#0b5cab; --hero:#0d2a47; --hero-ink:#eaf1f8; --warn:#b45f06;
+  --code-bg:#0f1b2b; --code-ink:#d7e3f2;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1621;--panel:#152131;--ink:#e6edf5;--muted:#9fb0c4;--line:#27374c;--accent:#6fb1ff;--hero:#08131f;--warn:#f0a95b}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans",system-ui,Arial,sans-serif}
+header.hero{
+  background-color:var(--hero);color:var(--hero-ink);padding:64px 24px 48px;
+  background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+  background-size:24px 24px;border-bottom:4px solid var(--accent)}
+.wrap{max-width:960px;margin:0 auto}
+.hero p.course{margin:0 0 8px;font-family:"IBM Plex Mono",monospace;font-size:14px;color:#9ec5ee}
+.hero h1{margin:0 0 12px;font-size:clamp(28px,5vw,44px);line-height:1.15;font-weight:600}
+.hero p.sub{margin:0;max-width:60ch;color:#c9d8e8}
+nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 16px}
+nav a{padding:12px 12px;color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus-visible{color:var(--accent);border-bottom-color:var(--accent);outline:none}
+main{padding:8px 16px 64px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:4px;margin:24px auto;max-width:960px;padding:28px}
+h2{margin:0 0 16px;font-size:22px;font-weight:600;padding-bottom:10px;border-bottom:1px solid var(--line)}
+h3{margin:24px 0 8px;font-size:17px}
+p{margin:0 0 14px;max-width:75ch}
+.note{border-left:4px solid var(--warn);background:rgba(180,95,6,.08);padding:10px 14px;font-size:14px;max-width:75ch}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0 0}
+.spec{border:1px solid var(--line);border-radius:4px;padding:10px 14px}
+.spec b{display:block;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--accent);font-weight:500}
+.spec span{font-size:14px;color:var(--muted)}
+figure{margin:16px 0;padding:0}
+figure img,figure video,figure svg{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;background:#fff}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:75ch}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.placeholder{border:2px dashed var(--line);border-radius:4px;padding:28px;text-align:center;color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;display:block;overflow-x:auto}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--bg);font-weight:600}
+pre{background:var(--code-bg);color:var(--code-ink);padding:16px;border-radius:4px;overflow-x:auto;font:13px/1.55 "IBM Plex Mono",monospace;margin:8px 0 16px}
+code{font-family:"IBM Plex Mono",monospace}
+.status{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;padding:2px 8px;border:1px solid var(--accent);color:var(--accent);border-radius:3px;margin-bottom:12px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="course">Mechatronics I | Final Project</p>
+    <h1>Dual-Axis Solar Tracking Panel</h1>
+    <p class="sub">An Arduino-controlled panel that uses four light sensors and two servo pairs to keep itself pointed at the brightest part of the sky.</p>
+    <!-- TODO: add team member names here -->
+  </div>
+</header>
+
+<nav aria-label="Page sections">
+  <div class="wrap">
+    <a href="#description">Description</a>
+    <a href="#video">Video</a>
+    <a href="#system">System diagram</a>
+    <a href="#circuit">Circuit &amp; BOM</a>
+    <a href="#code">Code</a>
+    <a href="#progress">Check-ins</a>
+    <a href="#reflection">Reflection</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="description">
+  <h2>Project Description</h2>
+  <h3>Original goal</h3>
+  <p>Build a solar panel that continuously points itself toward the direction of most sunlight. Four LDRs (light-dependent resistors), one on each corner of the panel, compare light levels. Servos tilt the panel until all four LDRs read the same value. The project is a way to learn the Arduino and its related systems, and it demonstrates how tracking can make solar energy more efficient and more affordable.</p>
+  <h3>What we built</h3>
+  <p>A 3D-printed, dual-axis tracker. The Arduino reads the four LDRs, works out which side of the panel is receiving more light, and drives the servos through a PWM servo driver to tilt the panel toward it. Instead of the common rotate-and-tilt design, we use <b>two pairs of servos</b>, with each pair tilting the panel along one axis. The panel can reach any orientation without the wires wrapping around a rotating base.</p>
+  <div class="specs">
+    <div class="spec"><b>Sensing</b><span>4x LDR photoresistors</span></div>
+    <div class="spec"><b>Control</b><span>Arduino + PWM servo driver</span></div>
+    <div class="spec"><b>Actuation</b><span>4x servos (2 pairs)</span></div>
+    <div class="spec"><b>Structure</b><span>Custom CAD, 3D-printed housing</span></div>
+  </div>
+</section>
+
+<section id="video">
+  <h2>Video Demo</h2>
+  <!-- Replace with your embedded video (YouTube/Drive embed or <video src="...">) -->
+  <div class="placeholder">Embed final demo video here</div>
+</section>
+
+<section id="system">
+  <h2>System Diagram</h2>
+  <p>Signal flow from sensing to actuation:</p>
+  <figure>
+    <svg viewBox="0 0 760 230" role="img" aria-label="Signal diagram: four LDRs feed the Arduino, which sends I2C commands to a PWM servo driver that drives four servos" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, Arial, sans-serif" font-size="14">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b5cab"/></marker></defs>
+      <g fill="#fff" stroke="#0b5cab" stroke-width="1.5">
+        <rect x="10" y="30" width="150" height="60" rx="3"/>
+        <rect x="10" y="130" width="150" height="60" rx="3" fill="#fff"/>
+        <rect x="260" y="70" width="170" height="90" rx="3" fill="#e7f0fb"/>
+        <rect x="520" y="70" width="110" height="90" rx="3"/>
+        <rect x="660" y="70" width="90" height="90" rx="3"/>
+      </g>
+      <g fill="#1b2430" text-anchor="middle">
+        <text x="85" y="55">LDR 1 &amp; 2</text><text x="85" y="75" font-size="12" fill="#5b6778">top-left, top-right</text>
+        <text x="85" y="155">LDR 3 &amp; 4</text><text x="85" y="175" font-size="12" fill="#5b6778">bottom-left, bottom-right</text>
+        <text x="345" y="108">Arduino</text><text x="345" y="128" font-size="12" fill="#5b6778">compare LDRs, decide tilt</text>
+        <text x="575" y="108">PWM servo</text><text x="575" y="126">driver</text>
+        <text x="705" y="108">4 servos</text><text x="705" y="126" font-size="12" fill="#5b6778">2 pairs</text>
+      </g>
+      <g stroke="#0b5cab" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+        <path d="M160 60 H210 V100 H258"/><path d="M160 160 H210 V130 H258"/>
+        <path d="M430 115 H518"/><path d="M630 115 H658"/>
+      </g>
+      <g fill="#5b6778" font-size="12" text-anchor="middle">
+        <text x="195" y="22">analog in</text><text x="474" y="105">I2C</text><text x="644" y="105">PWM</text>
+      </g>
+    </svg>
+    <figcaption>Inputs: four analog LDR voltages. Processing: Arduino compares the readings. Outputs: servo angles sent over I2C to the PWM driver. Servos in each pair move in mirrored directions because they are physically linked.</figcaption>
+  </figure>
+</section>
+
+<section id="circuit">
+  <h2>Circuit Diagram and Design</h2>
+  <!-- Replace with your schematic image -->
+  <div class="placeholder">Insert schematic image here (should show LDR voltage dividers, Arduino pins, PWM driver, servos, power)</div>
+  <p class="note">Basic outline of the system. This will be updated with a more detailed schematic.</p>
+
+  <h3>Bill of Materials (BOM)</h3>
+  <!-- Fill in your real parts, quantities, and costs -->
+  <table>
+    <thead><tr><th>Part</th><th>Qty</th><th>Purpose</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td>Arduino (model)</td><td>1</td><td>Microcontroller</td><td>$</td></tr>
+      <tr><td>LDR photoresistor</td><td>4</td><td>Light sensing</td><td>$</td></tr>
+      <tr><td>Fixed resistors (value)</td><td>4</td><td>Voltage dividers for LDRs</td><td>$</td></tr>
+      <tr><td>Servo motor (model)</td><td>4</td><td>Panel tilt</td><td>$</td></tr>
+      <tr><td>PWM servo driver (model)</td><td>1</td><td>Drives the servos</td><td>$</td></tr>
+      <tr><td>3D-printed housing</td><td>1</td><td>Frame and gimbal</td><td>$</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Mechanical design</h3>
+  <p>Our design uses two pairs of servos so the panel can tilt in any direction. A gap in the center lets the LDR and servo wiring pass through without tangling. The Arduino USB port and servo driver power port are at the bottom.</p>
+  <!-- Add CAD images here -->
+  <div class="placeholder">Insert CAD / assembly images here</div>
+</section>
+
+<section id="code">
+  <h2>Programming and Code</h2>
+  <p>Written for an Arduino. Code is commented and formatted for readability. Replace the blocks below with your final code.</p>
+
+  <h3>LDR reading test</h3>
+  <p>Reads the four photoresistors and prints formatted values to the Serial Monitor.</p>
+<pre><code>// Paste LDR reading code here
+</code></pre>
+
+  <h3>Servo test</h3>
+  <p>Initializes the PWM servo driver and sets all servos to 90 degrees (straight up). After a few seconds it sweeps from left to right, with every other servo reversed because they are physically linked.</p>
+<pre><code>// Paste servo test code here
+</code></pre>
+
+  <h3>Tracking algorithm</h3>
+<pre><code>// Paste final tracking code here
+</code></pre>
+
+  <p class="note"><b>Credits:</b> List any sample code, libraries (for example the Adafruit PWM Servo Driver library), and AI tools used, and what each was used for.</p>
+</section>
+
+<section id="progress">
+  <h2>Project Check-ins</h2>
+
+  <h3>Check-in #1 <span class="status">Week 1</span></h3>
+  <p>We obtained all necessary components, finished the CAD model, and started assembling key parts, including the 3D-printed housing and wiring. We created an initial code framework and began testing and calibrating the LDRs before installation. We are on track to finish before the deadline, leaving time to troubleshoot and improve.</p>
+  <p>Many similar Arduino projects use four LDRs and two servos: one rotates the panel and the other tilts it. Those systems can only spin a few times before the wires tangle. Our two-pair design avoids this, and the code is not much harder because two servos simply mirror the other two. Our low-cost prototype uses LDRs and small servos. Commercial trackers use photodiodes, GPS, astronomical tracking algorithms, and heavy-duty linear actuators or DC motors built for outdoor loads.</p>
+  <div class="grid2">
+    <figure>
+      <div class="placeholder">Image: one-servo-rotate / one-servo-tilt design</div>
+      <figcaption>Another tracker design that rotates and tilts with one servo each. The wires will tangle.</figcaption>
+    </figure>
+    <figure>
+      <div class="placeholder">Image: commercial solar tracker</div>
+      <figcaption>An actual solar tracker: much larger and heavy duty.</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <div class="placeholder">Image: our CAD design</div>
+    <figcaption>Our design: two pairs of servos tilt the panel into any orientation. A center gap lets wiring pass through without tangling.</figcaption>
+  </figure>
+  <p>The LDR code from this stage had not yet been tested because the LDRs were not soldered in.</p>
+
+  <h3>Check-in #2 <span class="status">Week 2</span></h3>
+  <p>All LDRs are soldered and wired, and the Arduino reads all of them. The full module is built: 3D-printed parts assembled, electronics added, everything wired. A simple sweep program confirmed all four servos work. We have started on the tracking algorithm, and the servos can already track light in one direction. We will keep refining it.</p>
+  <div class="grid2">
+    <!-- Replace src with your video files or embeds -->
+    <video controls src="PXL_20261127_053856384.mp4"></video>
+    <video controls src="PXL_20261128_205943149.mp4"></video>
+  </div>
+</section>
+
+<section id="reflection">
+  <h2>Reflection and Discussion</h2>
+  <!-- Write these in your own words. Prompts are from the rubric. -->
+  <h3>What went well</h3>
+  <p>Write a few sentences.</p>
+  <h3>What we learned</h3>
+  <p>Write a few sentences.</p>
+  <h3>What was difficult</h3>
+  <p>Write a few sentences.</p>
+  <h3>Improvements and next steps</h3>
+  <p>Write a short paragraph covering: what could be improved or expanded; how this could become a usable product and how it compares to products you can buy (commercial trackers use photodiodes, GPS, astronomical algorithms, and heavy-duty actuators); what you would change about the sensors and actuators with more budget or time; and other options that could work.</p>
+</section>
+
+</main>
+<footer>Mechatronics I Project</footer>
+</body>
+</html>
